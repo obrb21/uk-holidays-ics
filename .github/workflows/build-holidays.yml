@@ -22,10 +22,12 @@ jobs:
           NEXT=$((YEAR + 1))
           npx --yes date-holidays-ical -f -y "${YEAR}-${NEXT}" -n "GB-ENG" -o eng.ics GB.eng || true
           npx --yes date-holidays-ical -f -y "${YEAR}-${NEXT}" -n "GB-SCT" -o sct.ics GB.sct || true
-          npx --yes date-holidays-ical -f -y "${YEAR}-${NEXT}" -n "GB-WLS" -o sct.ics GB.sct || true
-          npx --yes date-holidays-ical -f -y "${YEAR}-${NEXT}" -n "GB-NRI" -o sct.ics GB.sct || true
+          npx --yes date-holidays-ical -f -y "${YEAR}-${NEXT}" -n "GB-WLS" -o sct.ics GB.wls || true
+          npx --yes date-holidays-ical -f -y "${YEAR}-${NEXT}" -n "GB-NRI" -o sct.ics GB.nri || true
       - name: Deduplicate into single feed
-        run: node ./scripts/merge-ics.mjs
+        run: |
+          test -f ./scripts/merge-ics.mjs
+          node ./scripts/merge-ics.mjs
       - name: Publish to Pages branch
         run: |
           mkdir -p dist
