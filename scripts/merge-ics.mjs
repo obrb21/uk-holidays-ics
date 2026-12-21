@@ -4,8 +4,8 @@ import path from "node:path";
 const SOURCES = [
   { code: "ENG", file: "eng.ics" },
   { code: "SCT", file: "sct.ics" },
-  { code: "WLS", file: "sct.ics" },
-  { code: "NIR", file: "sct.ics" },
+  { code: "WLS", file: "wls.ics" },
+  { code: "NIR", file: "nri.ics" },
 ];
 
 function unfoldLines(icsText) {
