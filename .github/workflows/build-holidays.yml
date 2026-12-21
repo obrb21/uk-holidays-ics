@@ -38,6 +38,22 @@ jobs:
         run: |
           mkdir -p dist
           cp holidays.ics dist/holidays.ics
+          cat <<'EOF' > dist/index.html
+          <!doctype html>
+          <html lang="en-GB">
+            <head>
+              <meta charset="utf-8" />
+              <meta name="viewport" content="width=device-width, initial-scale=1" />
+              <title>UK Holidays ICS</title>
+            </head>
+            <body>
+              <main>
+                <h1>UK Holidays ICS</h1>
+                <p>Subscribe to <a href="./holidays.ics">holidays.ics</a> in your calendar client.</p>
+              </main>
+            </body>
+          </html>
+          EOF
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
