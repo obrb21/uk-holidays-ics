@@ -32,6 +32,8 @@ jobs:
         run: |
           mkdir -p dist
           cp holidays.ics dist/holidays.ics
-          npx --yes gh-pages -d dist -b gh-pages --repo "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          npx --yes gh-pages -d dist -b gh-pages --dotfiles --no-history --repo "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HOME: ${{ runner.temp }}
+          npm_config_cache: ${{ runner.temp }}/npm-cache
