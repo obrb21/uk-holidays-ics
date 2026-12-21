@@ -2,7 +2,7 @@ name: Build UK Holidays ICS
 
 on:
   schedule:
-    - cron: "0 3 1 1,7 *" # Twice yearly (Jan & Jul) to catch rolling years
+    - cron: "0 3 1 1,7 *"
   workflow_dispatch:
 
 permissions:
