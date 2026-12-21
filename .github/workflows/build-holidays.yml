@@ -1,0 +1,32 @@
+name: Build UK Holidays ICS
+
+on:
+  schedule:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Generate ICS files
+        run: |
+          YEAR=$(date -u +%Y)
+          NEXT=$((YEAR + 1))
+          npx --yes date-holidays-ical -f -y "${YEAR}-${NEXT}" -n "GB-ENG" -o eng.ics GB.eng || true
+          npx --yes date-holidays-ical -f -y "${YEAR}-${NEXT}" -n "GB-SCT" -o sct.ics GB.sct || true
+      - name: Deduplicate into single feed
+        run: node ./scripts/merge-ics.mjs
+      - name: Publish to Pages branch
+        run: |
+          mkdir -p dist
+          cp holidays.ics dist/holidays.ics
+          npx --yes gh-pages -d dist -b gh-pages --repo "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
