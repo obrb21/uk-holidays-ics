@@ -5,7 +5,7 @@ const SOURCES = [
   { code: "ENG", file: "eng.ics" },
   { code: "SCT", file: "sct.ics" },
   { code: "WLS", file: "wls.ics" },
-  { code: "NIR", file: "nri.ics" },
+  { code: "NIR", file: "nir.ics" },
 ];
 
 function unfoldLines(icsText) {
@@ -23,12 +23,11 @@ function getField(block, name) {
   return match ? match[1].trim() : "";
 }
 
-function normaliseSummary(summary) {
+function cleanSummary(summary) {
   return summary
-    .replace(/^(GB-(ENG|SCT|WLS|NIR)|England|Scotland|Wales|Northern Ireland)\s*[-–:]\s*/i, "")
+    .replace(/^(GB-(ENG|SCT|WLS|NIR)|England|Scotland|Wales|Northern Ireland)(?:\s*[-–:]\s*|\s+)/i, "")
     .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
+    .trim();
 }
 
 function normaliseDate(dtStart) {
@@ -39,13 +38,20 @@ const merged = new Map();
 
 for (const src of SOURCES) {
   const filePath = path.resolve(src.file);
-  if (!fs.existsSync(filePath)) continue;
+  if (!fs.existsSync(filePath)) {
+    throw new Error(`Missing source file for ${src.code}: ${src.file}`);
+  }
 
   const content = fs.readFileSync(filePath, "utf8");
-  for (const { nationCode, block } of extractEvents(content, src.code)) {
+  const sourceEvents = extractEvents(content, src.code);
+  if (sourceEvents.length === 0) {
+    throw new Error(`No events found for ${src.code} in ${src.file}`);
+  }
+
+  for (const { nationCode, block } of sourceEvents) {
     const dtStart = getField(block, "DTSTART");
-    const summary = getField(block, "SUMMARY");
-    const key = `${normaliseDate(dtStart)}|${normaliseSummary(summary)}`;
+    const summary = cleanSummary(getField(block, "SUMMARY"));
+    const key = `${normaliseDate(dtStart)}|${summary.toLowerCase()}`;
 
     if (!merged.has(key)) {
       merged.set(key, {
@@ -73,7 +79,7 @@ const events = [...merged.values()]
       block = block.replace("END:VEVENT", `UID:${uid}\r\nEND:VEVENT`);
     }
 
-    if (item.nations.size > 1 && /^SUMMARY:/m.test(block)) {
+    if (/^SUMMARY:/m.test(block)) {
       block = block.replace(/^SUMMARY:.*$/m, `SUMMARY:${item.summary} (${nationsLabel})`);
     }
 
