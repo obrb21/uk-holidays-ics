@@ -26,10 +26,10 @@ jobs:
         run: |
           YEAR=$(date -u +%Y)
           NEXT=$((YEAR + 1))
-          npx --yes date-holidays-ical -f -y "${YEAR}-${NEXT}" -n "GB-ENG" -o eng.ics GB.eng || true
-          npx --yes date-holidays-ical -f -y "${YEAR}-${NEXT}" -n "GB-SCT" -o sct.ics GB.sct || true
-          npx --yes date-holidays-ical -f -y "${YEAR}-${NEXT}" -n "GB-WLS" -o wls.ics GB.wls || true
-          npx --yes date-holidays-ical -f -y "${YEAR}-${NEXT}" -n "GB-NIR" -o nir.ics GB.nir || true
+          npx --yes date-holidays-ical -f -y "${YEAR}-${NEXT}" -n "GB-ENG" -o eng.ics GB.eng
+          npx --yes date-holidays-ical -f -y "${YEAR}-${NEXT}" -n "GB-SCT" -o sct.ics GB.sct
+          npx --yes date-holidays-ical -f -y "${YEAR}-${NEXT}" -n "GB-WLS" -o wls.ics GB.wls
+          npx --yes date-holidays-ical -f -y "${YEAR}-${NEXT}" -n "GB-NIR" -o nir.ics GB.nir
       - name: Deduplicate into single feed
         run: |
           test -f ./scripts/merge-ics.mjs
